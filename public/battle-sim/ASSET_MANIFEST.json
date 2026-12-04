@@ -1,0 +1,247 @@
+[
+  {
+    "variant": "0-0-0",
+    "motion": "idle",
+    "path": "assets/0-0-0/idle.png",
+    "bytes": 1033845,
+    "sha256": "a899027d0a783c4415940b9a3d5f8d99328969ace999c02995fa78641018086f"
+  },
+  {
+    "variant": "0-0-0",
+    "motion": "move",
+    "path": "assets/0-0-0/move.png",
+    "bytes": 1272098,
+    "sha256": "274b22ded6b0ecfdcf4661145480b8c5bdbb28ec4cc9f3da9cc2572530cf52f4"
+  },
+  {
+    "variant": "0-0-0",
+    "motion": "attack",
+    "path": "assets/0-0-0/attack.png",
+    "bytes": 1726308,
+    "sha256": "728e3aff6f271e26cc6c6ab4512c5d16ee30d47e4071ee5c34a05ada549f6e33"
+  },
+  {
+    "variant": "0-0-0",
+    "motion": "stun",
+    "path": "assets/0-0-0/stun.png",
+    "bytes": 948965,
+    "sha256": "87d9e0bbd5cd8fb3d36647349174667f5dec92daddea3bd85103e8fc15c6f715"
+  },
+  {
+    "variant": "0-0-0",
+    "motion": "down",
+    "path": "assets/0-0-0/down.png",
+    "bytes": 1102845,
+    "sha256": "4da2ff4f3b3a89dad6faf6054c56556e43b3e42c0a556a0153ec1ee2b13f3264"
+  },
+  {
+    "variant": "1-0-0",
+    "motion": "idle",
+    "path": "assets/1-0-0/idle.png",
+    "bytes": 988684,
+    "sha256": "49dfc86d262658ed2a3b391472eb8fbffbe6ec1a899a985596e54936d9d39f50"
+  },
+  {
+    "variant": "1-0-0",
+    "motion": "move",
+    "path": "assets/1-0-0/move.png",
+    "bytes": 1297413,
+    "sha256": "9ff6e0496f95f424294841c9b85f40a8dd81f6c1213f8e99e59047f4446c4da6"
+  },
+  {
+    "variant": "1-0-0",
+    "motion": "attack",
+    "path": "assets/1-0-0/attack.png",
+    "bytes": 1250855,
+    "sha256": "d6da79c412b0fb46665e3b66c86f756a404b6021b77f27046961bd67fa217e3f"
+  },
+  {
+    "variant": "1-0-0",
+    "motion": "stun",
+    "path": "assets/1-0-0/stun.png",
+    "bytes": 1029057,
+    "sha256": "1bf9b5a7115c79f28361822c740deb4b0e8fa7e428b98589de61abab0f0507df"
+  },
+  {
+    "variant": "1-0-0",
+    "motion": "down",
+    "path": "assets/1-0-0/down.png",
+    "bytes": 1336947,
+    "sha256": "3f8c9c5c7f3a16b7ab7f5892a08a75e9e5f7f403fe1838f16bfe7c3e89afbe9d"
+  },
+  {
+    "variant": "2-0-0",
+    "motion": "idle",
+    "path": "assets/2-0-0/idle.png",
+    "bytes": 957790,
+    "sha256": "daaa6fd5d7c5defe08ec80efaff2622243ad1ed98d256e16754b4c7806401cd7"
+  },
+  {
+    "variant": "2-0-0",
+    "motion": "move",
+    "path": "assets/2-0-0/move.png",
+    "bytes": 1237768,
+    "sha256": "6715dd4d61882cf57ddccf5c4214c9bf557c39e937de36f7199dd6882ce7bb5c"
+  },
+  {
+    "variant": "2-0-0",
+    "motion": "attack",
+    "path": "assets/2-0-0/attack.png",
+    "bytes": 1726308,
+    "sha256": "728e3aff6f271e26cc6c6ab4512c5d16ee30d47e4071ee5c34a05ada549f6e33"
+  },
+  {
+    "variant": "2-0-0",
+    "motion": "stun",
+    "path": "assets/2-0-0/stun.png",
+    "bytes": 948965,
+    "sha256": "87d9e0bbd5cd8fb3d36647349174667f5dec92daddea3bd85103e8fc15c6f715"
+  },
+  {
+    "variant": "2-0-0",
+    "motion": "down",
+    "path": "assets/2-0-0/down.png",
+    "bytes": 1220400,
+    "sha256": "6504b9a6113ae32dbefb9473b533651f045a08392fbcd3005b98c1b5615feb50"
+  },
+  {
+    "variant": "0-1-0",
+    "motion": "idle",
+    "path": "assets/0-1-0/idle.webp",
+    "bytes": 182920,
+    "sha256": "ab30ee9b65566e03f0dee31516d4d5924a6493e861a776534d64f385b46ca1a9"
+  },
+  {
+    "variant": "0-1-0",
+    "motion": "move",
+    "path": "assets/0-1-0/move.webp",
+    "bytes": 317414,
+    "sha256": "672cf74e2b429b6fe5f528410427ae9ec9b7bd9d6555f0fb6590856415a63607"
+  },
+  {
+    "variant": "0-1-0",
+    "motion": "attack",
+    "path": "assets/0-1-0/attack.webp",
+    "bytes": 318428,
+    "sha256": "cca683473a93b9c6f355fd5151db7f936c797dd7938d72de8d16b86cb9a1e334"
+  },
+  {
+    "variant": "0-1-0",
+    "motion": "stun",
+    "path": "assets/0-1-0/stun.webp",
+    "bytes": 201810,
+    "sha256": "f5430da4f0513a41a9da686500affed7e75fe0a4a27bf67f51facd527873fdb2"
+  },
+  {
+    "variant": "0-1-0",
+    "motion": "down",
+    "path": "assets/0-1-0/down.webp",
+    "bytes": 197568,
+    "sha256": "a59f76a3aaa22ba17a6e83a410e7961911dcdad897aaeaa6ecc694f5aaac6875"
+  },
+  {
+    "variant": "0-2-0",
+    "motion": "idle",
+    "path": "assets/0-2-0/idle.webp",
+    "bytes": 192382,
+    "sha256": "0cee44101f31f1cb50229f7b9f62a17eee6a5b84bbee1651ad6a06ae1367c045"
+  },
+  {
+    "variant": "0-2-0",
+    "motion": "move",
+    "path": "assets/0-2-0/move.webp",
+    "bytes": 358546,
+    "sha256": "d4bc305f5f2595bbf322621bd80a5639e227cb8bfed619d39e446eef4f57370f"
+  },
+  {
+    "variant": "0-2-0",
+    "motion": "attack",
+    "path": "assets/0-2-0/attack.webp",
+    "bytes": 230182,
+    "sha256": "34b1d1b25578a11702e21c4834600942349e826758ec45912c2573ede87198a4"
+  },
+  {
+    "variant": "0-2-0",
+    "motion": "stun",
+    "path": "assets/0-2-0/stun.webp",
+    "bytes": 287574,
+    "sha256": "56bbb1c2988f08a46064d672fdbea3c3ad7cf973898a528efa23b2e6c70ed5b8"
+  },
+  {
+    "variant": "0-2-0",
+    "motion": "down",
+    "path": "assets/0-2-0/down.webp",
+    "bytes": 216636,
+    "sha256": "684e7baa1b0cac6dc1f69bef38ac9d08d18de8c6162988a5d5504b429f9438d2"
+  },
+  {
+    "variant": "0-0-1",
+    "motion": "idle",
+    "path": "assets/0-0-1/idle.webp",
+    "bytes": 192814,
+    "sha256": "deb7c1b0303562f7732ba01d8b8d6dad88987ec695ed8bed6a196453ae81eb83"
+  },
+  {
+    "variant": "0-0-1",
+    "motion": "move",
+    "path": "assets/0-0-1/move.webp",
+    "bytes": 233664,
+    "sha256": "493059b2169b874f6bc866f22af8fa872b0dd91eadfe6219293aca2c2645ec51"
+  },
+  {
+    "variant": "0-0-1",
+    "motion": "attack",
+    "path": "assets/0-0-1/attack.webp",
+    "bytes": 216828,
+    "sha256": "84d714a8a32d30f3f972110d3bf4081c7d4a6c8de5b5e0356ce6f24876878c43"
+  },
+  {
+    "variant": "0-0-1",
+    "motion": "stun",
+    "path": "assets/0-0-1/stun.webp",
+    "bytes": 195154,
+    "sha256": "aaa17cdfe5c1cf9604460ea29ed60833add9551efe37ad8418aed4775ddc327a"
+  },
+  {
+    "variant": "0-0-1",
+    "motion": "down",
+    "path": "assets/0-0-1/down.webp",
+    "bytes": 169812,
+    "sha256": "6a66141619cfcf1722f79273ba9ede856cb0982739fe042be4a6e5e830f0dcd6"
+  },
+  {
+    "variant": "0-0-2",
+    "motion": "idle",
+    "path": "assets/0-0-2/idle.webp",
+    "bytes": 194780,
+    "sha256": "43b2666c8c0143d683c7d2574785898a197504a33216c528c52e153b4bff8eaf"
+  },
+  {
+    "variant": "0-0-2",
+    "motion": "move",
+    "path": "assets/0-0-2/move.webp",
+    "bytes": 213178,
+    "sha256": "a7e88e3fdd2786ae648203d05513dcfe903c32495c695e322a6541378bd9aefc"
+  },
+  {
+    "variant": "0-0-2",
+    "motion": "attack",
+    "path": "assets/0-0-2/attack.webp",
+    "bytes": 224922,
+    "sha256": "c1876698b417e77ab65df7eaf0cbeccdeffcbc80642fea389575336e269e6e3f"
+  },
+  {
+    "variant": "0-0-2",
+    "motion": "stun",
+    "path": "assets/0-0-2/stun.webp",
+    "bytes": 197600,
+    "sha256": "b2ebd1f0c2b5188141b06393962157fd15aa4651c321b1c7fa1868a37fa6536b"
+  },
+  {
+    "variant": "0-0-2",
+    "motion": "down",
+    "path": "assets/0-0-2/down.webp",
+    "bytes": 169746,
+    "sha256": "b10998edf294e7d7ef67e08ad08fe0c3e3f0c625155460b499cb30a65126e307"
+  }
+]

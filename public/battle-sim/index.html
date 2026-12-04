@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project5 바운스 전투 테스트</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0f1724;color:#edf2ff;font:15px/1.45 system-ui,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:18px}
+h1{margin:0 0 6px;font-size:28px}
+.sub{color:#aec0db;margin-bottom:16px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+label,button,select{font:inherit}
+select,button{background:#223149;color:#eef4ff;border:1px solid #4b6388;border-radius:10px;padding:10px 12px}
+button{cursor:pointer}
+button.primary{background:#4d78c8}
+button.secondary{background:#314766}
+.canvas-wrap{background:#182438;border:1px solid #3a4f71;border-radius:16px;padding:10px}
+canvas{display:block;width:100%;max-width:100%;background:linear-gradient(#b7c8df 0%,#dce6f0 68%,#93a48e 68%,#79906f 100%);border-radius:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.panel{background:#182438;border:1px solid #31445f;border-radius:12px;padding:12px}
+.panel b{display:block;font-size:16px}
+.bar{height:10px;background:#0d1420;border-radius:999px;overflow:hidden;margin:8px 0}
+.fill{height:100%;background:#61be92;transition:width .12s}
+#bFill{background:#d87382}
+.meta{color:#9fb3cf;font-size:13px}
+#status{font-weight:700;color:#d7e4ff;margin:12px 0 8px}
+#log{background:#111a29;border:1px solid #2b3b53;border-radius:12px;padding:12px;min-height:86px;white-space:pre-line;color:#c8d6ea}
+.motion-buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:14px}
+.legend .card{background:#182438;border:1px solid #31445f;border-radius:12px;padding:10px}
+.legend .title{font-weight:700;margin-bottom:4px}
+small.note{display:block;color:#98adc8;margin-top:10px}
+@media(max-width:640px){main{padding:10px} .stats{grid-template-columns:1fr} h1{font-size:23px} select,button{padding:9px 10px} }
+</style>
+</head>
+<body>
+<main>
+  <h1>PROJECT 5 · 기사 바운스 전투 테스트</h1>
+  <div class="sub">0-0-0 / 1-0-0 / 2-0-0 포함 · 총 7종 선택 가능 · 간단 자동 전투</div>
+
+  <div class="controls">
+    <label>아군 <select id="a"></select></label>
+    <label>적군 <select id="b"></select></label>
+    <button class="primary" id="start">전투 시작</button>
+    <button class="secondary" id="pause">일시정지</button>
+    <button id="reset">초기화</button>
+    <label>속도
+      <select id="speed">
+        <option value="0.75">0.75배</option>
+        <option value="1" selected>1배</option>
+        <option value="1.5">1.5배</option>
+        <option value="2">2배</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="canvas-wrap">
+    <canvas id="field" width="980" height="470"></canvas>
+  </div>
+
+  <div class="stats">
+    <div class="panel">
+      <b id="aName"></b>
+      <div class="bar"><div class="fill" id="aFill"></div></div>
+      <div id="aHp"></div>
+      <div class="meta" id="aMeta"></div>
+    </div>
+    <div class="panel">
+      <b id="bName"></b>
+      <div class="bar"><div class="fill" id="bFill"></div></div>
+      <div id="bHp"></div>
+      <div class="meta" id="bMeta"></div>
+    </div>
+  </div>
+
+  <div id="status"></div>
+  <div id="log"></div>
+
+  <div class="motion-buttons">
+    <span style="align-self:center;color:#b4c5df">모션 확인:</span>
+    <button data-motion="idle">대기</button>
+    <button data-motion="move">이동</button>
+    <button data-motion="attack">공격</button>
+    <button data-motion="stun">기절</button>
+    <button data-motion="down">쓰러짐</button>
+  </div>
+
+  <div class="legend" id="legend"></div>
+  <small class="note">테스트 수치는 임시입니다. 바운스 애니메이션 중심의 간단 전투 시연용입니다.</small>
+</main>
+<script>
+const UNIT_INFO = {"0-0-0": {"name": "0-0-0 · 기본 기사", "desc": "기본형", "hp": 120, "atk": 14, "spd": 1.0}, "1-0-0": {"name": "1-0-0 · 검술 I", "desc": "1차 강화", "hp": 145, "atk": 18, "spd": 0.92}, "2-0-0": {"name": "2-0-0 · 검술 II", "desc": "2차 강화", "hp": 175, "atk": 22, "spd": 0.84}, "0-1-0": {"name": "0-1-0 · 초록 손목 끈", "desc": "체력형", "hp": 140, "atk": 15, "spd": 1.0}, "0-2-0": {"name": "0-2-0 · 빨간 손목 끈", "desc": "상위 체력형", "hp": 165, "atk": 17, "spd": 0.96}, "0-0-1": {"name": "0-0-1 · 초록 머리띠", "desc": "속도형", "hp": 110, "atk": 15, "spd": 0.78}, "0-0-2": {"name": "0-0-2 · 빨간 머리띠", "desc": "상위 속도형", "hp": 120, "atk": 17, "spd": 0.68}};
+const ASSETS = {"0-0-0":{"idle":"assets/0-0-0/idle.png","move":"assets/0-0-0/move.png","attack":"assets/0-0-0/attack.png","stun":"assets/0-0-0/stun.png","down":"assets/0-0-0/down.png"},"1-0-0":{"idle":"assets/1-0-0/idle.png","move":"assets/1-0-0/move.png","attack":"assets/1-0-0/attack.png","stun":"assets/1-0-0/stun.png","down":"assets/1-0-0/down.png"},"2-0-0":{"idle":"assets/2-0-0/idle.png","move":"assets/2-0-0/move.png","attack":"assets/2-0-0/attack.png","stun":"assets/2-0-0/stun.png","down":"assets/2-0-0/down.png"},"0-1-0":{"idle":"assets/0-1-0/idle.webp","move":"assets/0-1-0/move.webp","attack":"assets/0-1-0/attack.webp","stun":"assets/0-1-0/stun.webp","down":"assets/0-1-0/down.webp"},"0-2-0":{"idle":"assets/0-2-0/idle.webp","move":"assets/0-2-0/move.webp","attack":"assets/0-2-0/attack.webp","stun":"assets/0-2-0/stun.webp","down":"assets/0-2-0/down.webp"},"0-0-1":{"idle":"assets/0-0-1/idle.webp","move":"assets/0-0-1/move.webp","attack":"assets/0-0-1/attack.webp","stun":"assets/0-0-1/stun.webp","down":"assets/0-0-1/down.webp"},"0-0-2":{"idle":"assets/0-0-2/idle.webp","move":"assets/0-0-2/move.webp","attack":"assets/0-0-2/attack.webp","stun":"assets/0-0-2/stun.webp","down":"assets/0-0-2/down.webp"}};
+const MOTION_LABEL = { idle:'대기', move:'이동', attack:'공격', stun:'기절', down:'쓰러짐' };
+const $ = id => document.getElementById(id);
+const canvas = $('field');
+const ctx = canvas.getContext('2d');
+const images = {};
+for (const [uid, motions] of Object.entries(ASSETS)) {
+  images[uid] = {};
+  for (const [motion, src] of Object.entries(motions)) {
+    const img = new Image(); img.src = src; images[uid][motion] = img;
+  }
+}
+
+for (const id of ['a','b']) {
+  const sel = $(id);
+  for (const [uid, info] of Object.entries(UNIT_INFO)) {
+    sel.add(new Option(info.name, uid));
+  }
+}
+$('a').value = '0-0-0';
+$('b').value = '2-0-0';
+
+const legend = $('legend');
+for (const [uid, info] of Object.entries(UNIT_INFO)) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `<div class="title">${info.name}</div><div>HP ${info.hp} · ATK ${info.atk} · 공격 간격 ${info.spd.toFixed(2)}초</div><div class="meta">${info.desc}</div>`;
+  legend.appendChild(card);
+}
+
+let fighters = [];
+let running = false;
+let paused = false;
+let elapsed = 0;
+let lastTs = 0;
+let animClock = 0;
+let logs = [];
+let previewMotion = null;
+
+function makeFighter(uid, x, dir) {
+  const base = UNIT_INFO[uid];
+  return {
+    uid, x, dir,
+    hp: base.hp, maxHp: base.hp,
+    atk: base.atk,
+    swing: base.spd,
+    cooldown: 0,
+    stateTime: 0,
+    motion: 'idle',
+    hits: 0,
+    knock: 0,
+  };
+}
+
+function pushLog(text) {
+  logs.push(text);
+  if (logs.length > 6) logs = logs.slice(-6);
+}
+
+function reset(setStatus=true) {
+  running = false; paused = false; elapsed = 0; animClock = 0; previewMotion = null; logs = [];
+  fighters = [makeFighter($('a').value, 180, 1), makeFighter($('b').value, 800, -1)];
+  $('pause').textContent = '일시정지';
+  if (setStatus) $('status').textContent = '전투 시작을 누르세요.';
+  updateInfo();
+}
+
+function unitMeta(uid) {
+  const u = UNIT_INFO[uid];
+  return `HP ${u.hp} · ATK ${u.atk} · 공격 간격 ${u.spd.toFixed(2)}초`;
+}
+
+function updateInfo() {
+  fighters.forEach((f, idx) => {
+    const key = idx === 0 ? 'a' : 'b';
+    const info = UNIT_INFO[f.uid];
+    $(key + 'Name').textContent = info.name;
+    $(key + 'Hp').textContent = `HP ${Math.max(0, Math.ceil(f.hp))} / ${f.maxHp} · 현재 모션: ${MOTION_LABEL[f.motion]}`;
+    $(key + 'Meta').textContent = unitMeta(f.uid);
+    $(key + 'Fill').style.width = `${Math.max(0, (f.hp / f.maxHp) * 100)}%`;
+  });
+  $('log').textContent = logs.join('\n');
+}
+
+function startBattle() {
+  reset(false);
+  running = true;
+  pushLog('전투 시작');
+  $('status').textContent = '전투 중';
+  updateInfo();
+}
+
+function forceMotion(motion) {
+  previewMotion = motion;
+  running = false; paused = false;
+  fighters.forEach((f, idx) => {
+    f.motion = motion;
+    f.stateTime = 0.35;
+    f.x = idx === 0 ? 260 : 720;
+    if (motion === 'move') f.x = idx === 0 ? 220 : 760;
+  });
+  $('status').textContent = `모션 확인 · ${MOTION_LABEL[motion]}`;
+  updateInfo();
+}
+
+function conclude(msg) {
+  running = false;
+  $('status').textContent = msg;
+}
+
+function step(dt) {
+  elapsed += dt;
+  const [a, b] = fighters;
+
+  for (const f of fighters) {
+    f.cooldown = Math.max(0, f.cooldown - dt);
+    f.stateTime = Math.max(0, f.stateTime - dt);
+    if (f.hp <= 0) {
+      f.motion = 'down';
+    } else if (f.stateTime <= 0 && f.motion !== 'move') {
+      f.motion = 'idle';
+    }
+  }
+
+  if (a.hp <= 0 || b.hp <= 0) {
+    if (a.hp <= 0 && b.hp <= 0) conclude('무승부');
+    else conclude(a.hp > 0 ? '아군 승리!' : '적군 승리!');
+    return;
+  }
+
+  const distance = b.x - a.x;
+  const fightRange = 175;
+  if (distance > fightRange) {
+    const advance = Math.min((distance - fightRange) / 2, 84 * dt);
+    for (const f of fighters) {
+      if (f.hp > 0 && f.stateTime <= 0) {
+        f.motion = 'move';
+        f.x += f.dir * advance;
+      }
+    }
+    return;
+  }
+
+  const attackers = [];
+  for (const f of fighters) {
+    if (f.hp > 0 && f.stateTime <= 0 && f.cooldown <= 0) {
+      f.motion = 'attack';
+      f.stateTime = 0.26;
+      f.cooldown = f.swing;
+      f.hits += 1;
+      attackers.push(f);
+    }
+  }
+
+  for (const f of attackers) {
+    const enemy = f === a ? b : a;
+    if (enemy.hp <= 0) continue;
+    enemy.hp = Math.max(0, enemy.hp - f.atk);
+    enemy.knock = 0.08;
+    pushLog(`${f === a ? '아군' : '적군'} ${UNIT_INFO[f.uid].name} 공격 · ${f.atk} 피해`);
+    if (enemy.hp <= 0) {
+      enemy.motion = 'down';
+      enemy.stateTime = 999;
+      pushLog(`${enemy === a ? '아군' : '적군'} 쓰러짐`);
+    } else if (f.hits % 4 === 0 && !attackers.includes(enemy)) {
+      enemy.motion = 'stun';
+      enemy.stateTime = 0.45;
+      pushLog(`${enemy === a ? '아군' : '적군'} 기절`);
+    }
+  }
+}
+
+function drawArena() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const w = canvas.width, h = canvas.height;
+  ctx.fillStyle = 'rgba(255,255,255,.30)';
+  ctx.font = 'bold 18px system-ui';
+  ctx.textAlign = 'center';
+  ctx.fillText('기사 전투 훈련장', w/2, 34);
+  ctx.strokeStyle = 'rgba(60,90,60,.25)';
+  for (let i = 0; i < 8; i++) {
+    ctx.beginPath();
+    ctx.moveTo(0, 70 + i * 42);
+    ctx.lineTo(w, 70 + i * 42);
+    ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(50,70,54,.4)';
+  ctx.fillRect(0, 370, w, 4);
+}
+
+function drawFighter(f) {
+  const img = images[f.uid][f.motion] || images[f.uid].idle;
+  if (!img || !img.complete || !img.naturalWidth) return;
+  const t = animClock;
+  let dx = 0, dy = 0, rot = 0;
+  if (f.motion === 'idle') dy = -4 * (1 + Math.sin(t * 3.3));
+  if (f.motion === 'move') dy = -12 * Math.abs(Math.sin(t * 9));
+  if (f.motion === 'attack') dx = 18 * Math.sin(Math.PI * ((0.26 - Math.max(0, f.stateTime)) / 0.26));
+  if (f.motion === 'stun') { rot = 0.05 * Math.sin(t * 18); dy = -3 * Math.abs(Math.sin(t * 10)); }
+  if (f.motion === 'down') { dy = 6; rot = 0; }
+  if (previewMotion === 'move') dx += 10 * Math.sin(t * 4) * f.dir;
+
+  const targetHeight = 230;
+  const scale = targetHeight / img.naturalHeight;
+  const iw = img.naturalWidth * scale;
+  const ih = img.naturalHeight * scale;
+  const groundY = 372;
+
+  ctx.save();
+  ctx.translate(f.x + f.dir * dx, groundY + dy);
+  ctx.scale(f.dir, 1);
+  ctx.rotate(rot);
+  ctx.drawImage(img, -iw/2, -ih, iw, ih);
+  ctx.restore();
+
+  ctx.fillStyle = '#182438';
+  ctx.fillRect(f.x - 52, 108, 104, 8);
+  ctx.fillStyle = f.dir === 1 ? '#47b283' : '#de6c7e';
+  ctx.fillRect(f.x - 52, 108, 104 * (Math.max(0, f.hp)/f.maxHp), 8);
+  ctx.fillStyle = '#20324b';
+  ctx.font = 'bold 13px system-ui';
+  ctx.fillText(f.uid, f.x, 98);
+}
+
+function frame(ts) {
+  const dtRaw = Math.min(0.05, ((ts - lastTs) || 16) / 1000);
+  lastTs = ts;
+  const speed = Number($('speed').value) || 1;
+  if (!paused) animClock += dtRaw * speed;
+  if (running && !paused) {
+    step(dtRaw * speed);
+    if (running) $('status').textContent = `전투 중 · ${elapsed.toFixed(1)}초`;
+    updateInfo();
+  }
+  drawArena();
+  fighters.forEach(drawFighter);
+  requestAnimationFrame(frame);
+}
+
+$('start').onclick = startBattle;
+$('reset').onclick = () => reset(true);
+$('pause').onclick = () => {
+  if (!running) return;
+  paused = !paused;
+  $('pause').textContent = paused ? '계속' : '일시정지';
+  $('status').textContent = paused ? '일시정지' : `전투 중 · ${elapsed.toFixed(1)}초`;
+};
+$('a').onchange = () => reset(true);
+$('b').onchange = () => reset(true);
+document.querySelectorAll('[data-motion]').forEach(btn => btn.onclick = () => forceMotion(btn.dataset.motion));
+reset(true);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
