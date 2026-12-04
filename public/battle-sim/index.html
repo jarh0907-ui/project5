@@ -38,7 +38,7 @@ small.note{display:block;color:#98adc8;margin-top:10px}
 <body>
 <main>
   <h1>PROJECT 5 · 기사 바운스 전투 테스트</h1>
-  <div class="sub">0-0-0 / 1-0-0 / 2-0-0 포함 · 총 7종 선택 가능 · 간단 자동 전투</div>
+  <div class="sub">0-0-0 / 1-0-0 / 2-0-0 포함 · 총 7종 선택 가능 · 간단 자동 전투 · 바닥 기준 크기 보정</div>
 
   <div class="controls">
     <label>아군 <select id="a"></select></label>
@@ -88,21 +88,77 @@ small.note{display:block;color:#98adc8;margin-top:10px}
   </div>
 
   <div class="legend" id="legend"></div>
-  <small class="note">테스트 수치는 임시입니다. 바운스 애니메이션 중심의 간단 전투 시연용입니다.</small>
+  <small class="note">테스트 수치는 임시입니다. 1·2티어 검 끈 복구, 0-1-0 이동/공격 교정, 크기 및 탄성 모션 보정 적용. 원본 1-0-0의 밝은 배경은 표시 시 제거합니다.</small>
 </main>
 <script>
-const UNIT_INFO = {"0-0-0": {"name": "0-0-0 · 기본 기사", "desc": "기본형", "hp": 120, "atk": 14, "spd": 1.0}, "1-0-0": {"name": "1-0-0 · 검술 I", "desc": "1차 강화", "hp": 145, "atk": 18, "spd": 0.92}, "2-0-0": {"name": "2-0-0 · 검술 II", "desc": "2차 강화", "hp": 175, "atk": 22, "spd": 0.84}, "0-1-0": {"name": "0-1-0 · 초록 손목 끈", "desc": "체력형", "hp": 140, "atk": 15, "spd": 1.0}, "0-2-0": {"name": "0-2-0 · 빨간 손목 끈", "desc": "상위 체력형", "hp": 165, "atk": 17, "spd": 0.96}, "0-0-1": {"name": "0-0-1 · 초록 머리띠", "desc": "속도형", "hp": 110, "atk": 15, "spd": 0.78}, "0-0-2": {"name": "0-0-2 · 빨간 머리띠", "desc": "상위 속도형", "hp": 120, "atk": 17, "spd": 0.68}};
-const ASSETS = {"0-0-0":{"idle":"assets/0-0-0/idle.png","move":"assets/0-0-0/move.png","attack":"assets/0-0-0/attack.png","stun":"assets/0-0-0/stun.png","down":"assets/0-0-0/down.png"},"1-0-0":{"idle":"assets/1-0-0/idle.png","move":"assets/1-0-0/move.png","attack":"assets/1-0-0/attack.png","stun":"assets/1-0-0/stun.png","down":"assets/1-0-0/down.png"},"2-0-0":{"idle":"assets/2-0-0/idle.png","move":"assets/2-0-0/move.png","attack":"assets/2-0-0/attack.png","stun":"assets/2-0-0/stun.png","down":"assets/2-0-0/down.png"},"0-1-0":{"idle":"assets/0-1-0/idle.webp","move":"assets/0-1-0/move.webp","attack":"assets/0-1-0/attack.webp","stun":"assets/0-1-0/stun.webp","down":"assets/0-1-0/down.webp"},"0-2-0":{"idle":"assets/0-2-0/idle.webp","move":"assets/0-2-0/move.webp","attack":"assets/0-2-0/attack.webp","stun":"assets/0-2-0/stun.webp","down":"assets/0-2-0/down.webp"},"0-0-1":{"idle":"assets/0-0-1/idle.webp","move":"assets/0-0-1/move.webp","attack":"assets/0-0-1/attack.webp","stun":"assets/0-0-1/stun.webp","down":"assets/0-0-1/down.webp"},"0-0-2":{"idle":"assets/0-0-2/idle.webp","move":"assets/0-0-2/move.webp","attack":"assets/0-0-2/attack.webp","stun":"assets/0-0-2/stun.webp","down":"assets/0-0-2/down.webp"}};
+const UNIT_INFO = {"0-0-0": {"name": "0-0-0 · 기본 기사", "desc": "기본형", "hp": 120, "atk": 14, "spd": 1.0}, "1-0-0": {"name": "1-0-0 · 초록 검 끈", "desc": "1차 강화", "hp": 145, "atk": 18, "spd": 0.92}, "2-0-0": {"name": "2-0-0 · 빨간 검 끈", "desc": "2차 강화", "hp": 175, "atk": 22, "spd": 0.84}, "0-1-0": {"name": "0-1-0 · 초록 손목 끈", "desc": "체력형", "hp": 140, "atk": 15, "spd": 1.0}, "0-2-0": {"name": "0-2-0 · 빨간 손목 끈", "desc": "상위 체력형", "hp": 165, "atk": 17, "spd": 0.96}, "0-0-1": {"name": "0-0-1 · 초록 머리띠", "desc": "속도형", "hp": 110, "atk": 15, "spd": 0.78}, "0-0-2": {"name": "0-0-2 · 빨간 머리띠", "desc": "상위 속도형", "hp": 120, "atk": 17, "spd": 0.68}};
+const ASSETS = {"0-0-0":{"idle":"assets/0-0-0/idle.png","move":"assets/0-0-0/move.png","attack":"assets/0-0-0/attack.png","stun":"assets/0-0-0/stun.png","down":"assets/0-0-0/down.png"},"1-0-0":{"idle":"assets/1-0-0/ribbon-idle.webp","move":"assets/1-0-0/ribbon-move.webp","attack":"assets/1-0-0/ribbon-attack.webp","stun":"assets/1-0-0/ribbon-stun.webp","down":"assets/1-0-0/ribbon-down.webp"},"2-0-0":{"idle":"assets/2-0-0/ribbon-idle.webp","move":"assets/2-0-0/ribbon-move.webp","attack":"assets/2-0-0/ribbon-attack.webp","stun":"assets/2-0-0/ribbon-stun.webp","down":"assets/2-0-0/ribbon-down.webp"},"0-1-0":{"idle":"assets/0-1-0/idle.webp","move":"assets/0-1-0/attack.webp","attack":"assets/0-1-0/move.webp","stun":"assets/0-1-0/stun.webp","down":"assets/0-1-0/down.webp"},"0-2-0":{"idle":"assets/0-2-0/idle.webp","move":"assets/0-2-0/move.webp","attack":"assets/0-2-0/attack.webp","stun":"assets/0-2-0/stun.webp","down":"assets/0-2-0/down.webp"},"0-0-1":{"idle":"assets/0-0-1/idle.webp","move":"assets/0-0-1/move.webp","attack":"assets/0-0-1/attack.webp","stun":"assets/0-0-1/stun.webp","down":"assets/0-0-1/down.webp"},"0-0-2":{"idle":"assets/0-0-2/idle.webp","move":"assets/0-0-2/move.webp","attack":"assets/0-0-2/attack.webp","stun":"assets/0-0-2/stun.webp","down":"assets/0-0-2/down.webp"}};
 const MOTION_LABEL = { idle:'대기', move:'이동', attack:'공격', stun:'기절', down:'쓰러짐' };
 const $ = id => document.getElementById(id);
 const canvas = $('field');
 const ctx = canvas.getContext('2d');
 const images = {};
-for (const [uid, motions] of Object.entries(ASSETS)) {
-  images[uid] = {};
-  for (const [motion, src] of Object.entries(motions)) {
-    const img = new Image(); img.src = src; images[uid][motion] = img;
+const frames = {};
+let loadedCount = 0, failedCount = 0, assetsReady = false;
+const motions = ['idle','move','attack','stun','down'];
+// Work at a bounded resolution to keep the mobile decode/canvas cost small.
+function prepareFrame(img, uid, motion) {
+  const c = document.createElement('canvas');
+  const ratio = Math.min(1, 640 / Math.max(img.naturalWidth,img.naturalHeight));
+  c.width = Math.max(1, Math.round(img.naturalWidth * ratio));
+  c.height = Math.max(1, Math.round(img.naturalHeight * ratio));
+  const w=c.width,h=c.height,g=c.getContext('2d',{willReadFrequently:true});
+  g.drawImage(img,0,0,w,h);
+  const im=g.getImageData(0,0,w,h), d=im.data;
+  if(uid==='1-0-0'){
+    // The recovered green-ribbon illustrations have an opaque near-white matte.
+    // Remove only edge-connected near-neutral highlights, not the costume's white interior.
+    const seen=new Uint8Array(w*h), q=new Int32Array(w*h); let head=0,tail=0;
+    function push(i){
+      if(seen[i])return; seen[i]=1;
+      const j=i*4,r=d[j],g=d[j+1],b=d[j+2];
+      if(d[j+3]<8 || (Math.min(r,g,b)>=240 && Math.max(r,g,b)-Math.min(r,g,b)<=14)){
+        q[tail++]=i; d[j+3]=0;
+      }
+    }
+    for(let x=0;x<w;x++){push(x);push((h-1)*w+x);}
+    for(let y=0;y<h;y++){push(y*w);push(y*w+w-1);}
+    while(head<tail){const i=q[head++],x=i%w,y=(i/w)|0;
+      if(x>0)push(i-1);if(x<w-1)push(i+1);if(y>0)push(i-w);if(y<h-1)push(i+w);
+    }
+    g.putImageData(im,0,0);
   }
+  // Ignore isolated low-alpha fringe pixels when measuring the silhouette.
+  const rows=new Uint32Array(h),cols=new Uint32Array(w);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>120){rows[y]++;cols[x]++;}
+  const first=(a,n)=>{for(let i=0;i<a.length;i++)if(a[i]>=n)return i;return 0;};
+  const last=(a,n)=>{for(let i=a.length-1;i>=0;i--)if(a[i]>=n)return i;return a.length-1;};
+  const x0=first(cols,3),x1=last(cols,3),y0=first(rows,3),y1=last(rows,3);
+  // Anchor to the lower body rather than the sword tip/ponytail.
+  let sum=0,count=0;
+  if(motion!=='down'){
+    const lo=Math.round(y0+(y1-y0)*.78);
+    for(let y=lo;y<=y1;y++)for(let x=x0;x<=x1;x++){
+      if(d[(y*w+x)*4+3]>180){sum+=x;count++;}
+    }
+  }
+  const center=motion==='down'||!count?(x0+x1)/2:sum/count;
+  return {img:c,x0,x1,y0,y1,center,height:Math.max(1,y1-y0+1)};
+}
+function loadAll(){
+  const jobs=[];
+  for(const [uid, entries] of Object.entries(ASSETS)){
+    images[uid]={}; frames[uid]={};
+    for(const [motion,src] of Object.entries(entries)){
+      jobs.push(new Promise(resolve=>{
+        const img=new Image();
+        img.onload=()=>{try{images[uid][motion]=img;frames[uid][motion]=prepareFrame(img,uid,motion);loadedCount++;}catch(e){failedCount++;console.error(uid,motion,e);}resolve();};
+        img.onerror=()=>{failedCount++;console.error('Image load failed',src);resolve();};
+        img.src=src;
+      }));
+    }
+  }
+  return Promise.all(jobs).then(()=>{assetsReady=failedCount===0;});
 }
 
 for (const id of ['a','b']) {
@@ -143,6 +199,7 @@ function makeFighter(uid, x, dir) {
     motion: 'idle',
     hits: 0,
     knock: 0,
+    poseStart: animClock,
   };
 }
 
@@ -177,6 +234,7 @@ function updateInfo() {
 }
 
 function startBattle() {
+  if(!assetsReady) return;
   reset(false);
   running = true;
   pushLog('전투 시작');
@@ -185,11 +243,14 @@ function startBattle() {
 }
 
 function forceMotion(motion) {
+  if(!assetsReady) return;
+  reset(false);
   previewMotion = motion;
   running = false; paused = false;
   fighters.forEach((f, idx) => {
     f.motion = motion;
     f.stateTime = 0.35;
+    f.poseStart = animClock;
     f.x = idx === 0 ? 260 : 720;
     if (motion === 'move') f.x = idx === 0 ? 220 : 760;
   });
@@ -202,16 +263,19 @@ function conclude(msg) {
   $('status').textContent = msg;
 }
 
+const ATTACK_TIME = .32;
 function step(dt) {
   elapsed += dt;
   const [a, b] = fighters;
 
   for (const f of fighters) {
     f.cooldown = Math.max(0, f.cooldown - dt);
+    f.knock = Math.max(0, f.knock - dt);
     f.stateTime = Math.max(0, f.stateTime - dt);
     if (f.hp <= 0) {
       f.motion = 'down';
     } else if (f.stateTime <= 0 && f.motion !== 'move') {
+      if(f.motion!=='idle') f.poseStart=animClock;
       f.motion = 'idle';
     }
   }
@@ -228,6 +292,7 @@ function step(dt) {
     const advance = Math.min((distance - fightRange) / 2, 84 * dt);
     for (const f of fighters) {
       if (f.hp > 0 && f.stateTime <= 0) {
+        if(f.motion!=='move')f.poseStart=animClock;
         f.motion = 'move';
         f.x += f.dir * advance;
       }
@@ -239,7 +304,8 @@ function step(dt) {
   for (const f of fighters) {
     if (f.hp > 0 && f.stateTime <= 0 && f.cooldown <= 0) {
       f.motion = 'attack';
-      f.stateTime = 0.26;
+      f.poseStart=animClock;
+      f.stateTime = ATTACK_TIME;
       f.cooldown = f.swing;
       f.hits += 1;
       attackers.push(f);
@@ -250,14 +316,16 @@ function step(dt) {
     const enemy = f === a ? b : a;
     if (enemy.hp <= 0) continue;
     enemy.hp = Math.max(0, enemy.hp - f.atk);
-    enemy.knock = 0.08;
+    enemy.knock = 0.20;
     pushLog(`${f === a ? '아군' : '적군'} ${UNIT_INFO[f.uid].name} 공격 · ${f.atk} 피해`);
     if (enemy.hp <= 0) {
       enemy.motion = 'down';
+      enemy.poseStart=animClock;
       enemy.stateTime = 999;
       pushLog(`${enemy === a ? '아군' : '적군'} 쓰러짐`);
     } else if (f.hits % 4 === 0 && !attackers.includes(enemy)) {
       enemy.motion = 'stun';
+      enemy.poseStart=animClock;
       enemy.stateTime = 0.45;
       pushLog(`${enemy === a ? '아군' : '적군'} 기절`);
     }
@@ -283,37 +351,54 @@ function drawArena() {
 }
 
 function drawFighter(f) {
-  const img = images[f.uid][f.motion] || images[f.uid].idle;
-  if (!img || !img.complete || !img.naturalWidth) return;
-  const t = animClock;
-  let dx = 0, dy = 0, rot = 0;
-  if (f.motion === 'idle') dy = -4 * (1 + Math.sin(t * 3.3));
-  if (f.motion === 'move') dy = -12 * Math.abs(Math.sin(t * 9));
-  if (f.motion === 'attack') dx = 18 * Math.sin(Math.PI * ((0.26 - Math.max(0, f.stateTime)) / 0.26));
-  if (f.motion === 'stun') { rot = 0.05 * Math.sin(t * 18); dy = -3 * Math.abs(Math.sin(t * 10)); }
-  if (f.motion === 'down') { dy = 6; rot = 0; }
-  if (previewMotion === 'move') dx += 10 * Math.sin(t * 4) * f.dir;
-
-  const targetHeight = 230;
-  const scale = targetHeight / img.naturalHeight;
-  const iw = img.naturalWidth * scale;
-  const ih = img.naturalHeight * scale;
-  const groundY = 372;
-
+  const fr=frames[f.uid]?.[f.motion] || frames[f.uid]?.idle;
+  if(!fr)return;
+  const t=Math.max(0,animClock-f.poseStart);
+  let dx=0,dy=0,rot=0,sx=1,sy=1;
+  const lerp=(a,b,p)=>a+(b-a)*p;
+  const smooth=p=>p*p*(3-2*p);
+  const clamp=p=>Math.max(0,Math.min(1,p));
+  const bounce=(a,b,p)=>lerp(a,b,smooth(clamp(p)));
+  if(f.motion==='idle'){
+    const wave=Math.sin(t*3.2);
+    dy=-2.2*(1+wave);sx=1-.012*wave;sy=1+.012*wave;
+  }else if(f.motion==='move'){
+    const p=(t*3.4)%1, hop=Math.sin(Math.PI*p), landing=Math.pow(Math.abs(Math.cos(Math.PI*p)),8);
+    dy=-16*hop;sx=1-.045*hop+.085*landing;sy=1+.055*hop-.085*landing;
+    rot=.035*Math.sin(p*Math.PI*2);
+  }else if(f.motion==='attack'){
+    const p=previewMotion==='attack'?(t%0.95)/0.95:clamp(t/ATTACK_TIME);
+    if(p<.2){const q=p/.2;dx=bounce(0,-13,q);sx=1+.06*q;sy=1-.06*q;rot=-.055*q;}
+    else if(p<.48){const q=(p-.2)/.28;dx=bounce(-13,34,q);dy=-6*Math.sin(Math.PI*q);sx=lerp(1.06,1.10,q);sy=lerp(.94,.94,q);rot=lerp(-.055,.08,q);}
+    else{const q=(p-.48)/.52;dx=34*(1-q)*Math.cos(q*Math.PI*.55);sx=1+.10*(1-q);sy=1-.06*(1-q);rot=.08*(1-q);}
+  }else if(f.motion==='stun'){
+    const p=previewMotion==='stun'?t%1.2:t, wobble=Math.sin(p*19)*Math.exp(-p*3);
+    dx=-7*wobble;rot=.095*wobble;sx=1+.045*Math.abs(wobble);sy=1-.045*Math.abs(wobble);
+  }else if(f.motion==='down'){
+    const p=previewMotion==='down'?t%1.6:t, settle=Math.exp(-p*7)*Math.abs(Math.sin(p*17));
+    dy=-18*settle;sx=1+.07*settle;sy=1-.07*settle;
+  }
+  if(!previewMotion&&f.knock>0&&f.motion!=='down'){
+    const p=1-f.knock/.20;dx-=11*Math.sin(Math.PI*clamp(p));sx+=.025*Math.sin(Math.PI*clamp(p));
+  }
+  // Natural crouch/fall proportions: never stretch a lying pose to standing height.
+  const standing=220;
+  const heights={idle:1,move:.99,attack:.96,stun:.99,down:.73};
+  const sc=standing*heights[f.motion]/fr.height;
+  const groundY=372;
+  const cx=f.x+f.dir*dx;
+  ctx.save();ctx.fillStyle='rgba(30,43,56,.14)';ctx.beginPath();
+  ctx.ellipse(cx,groundY+2,f.motion==='down'?66:39,6,0,0,Math.PI*2);ctx.fill();ctx.restore();
   ctx.save();
-  ctx.translate(f.x + f.dir * dx, groundY + dy);
-  ctx.scale(f.dir, 1);
-  ctx.rotate(rot);
-  ctx.drawImage(img, -iw/2, -ih, iw, ih);
+  ctx.translate(cx,groundY+dy);
+  ctx.scale(f.dir,1);ctx.rotate(rot);
+  ctx.scale(sc*sx,sc*sy);
+  ctx.drawImage(fr.img,-fr.center,-fr.y1);
   ctx.restore();
-
-  ctx.fillStyle = '#182438';
-  ctx.fillRect(f.x - 52, 108, 104, 8);
-  ctx.fillStyle = f.dir === 1 ? '#47b283' : '#de6c7e';
-  ctx.fillRect(f.x - 52, 108, 104 * (Math.max(0, f.hp)/f.maxHp), 8);
-  ctx.fillStyle = '#20324b';
-  ctx.font = 'bold 13px system-ui';
-  ctx.fillText(f.uid, f.x, 98);
+  ctx.fillStyle='#182438';ctx.fillRect(f.x-52,108,104,8);
+  ctx.fillStyle=f.dir===1?'#47b283':'#de6c7e';
+  ctx.fillRect(f.x-52,108,104*(Math.max(0,f.hp)/f.maxHp),8);
+  ctx.fillStyle='#20324b';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText(f.uid,f.x,98);
 }
 
 function frame(ts) {
@@ -343,6 +428,9 @@ $('a').onchange = () => reset(true);
 $('b').onchange = () => reset(true);
 document.querySelectorAll('[data-motion]').forEach(btn => btn.onclick = () => forceMotion(btn.dataset.motion));
 reset(true);
+$('start').disabled=true;
+$('status').textContent='이미지 준비 중…';
+loadAll().then(()=>{ $('start').disabled=!assetsReady; $('status').textContent=assetsReady?'이미지 35/35 준비 완료 · 전투 시작을 누르세요.':`이미지 ${loadedCount}/35 준비 완료 · ${failedCount}개 오류`; });
 requestAnimationFrame(frame);
 </script>
 </body>
