@@ -1,4 +1,5 @@
 const express=require('express'), http=require('http'), {Server}=require('socket.io'), crypto=require('crypto');
+const UNIT_CATALOG=require('./public/unit-catalog');
 const app=express(), server=http.createServer(app), io=new Server(server);
 app.use(express.static(__dirname+'/public'));
 const rooms=new Map(), types=[{cost:100,range:85,damage:25,delay:.65},{cost:130,range:175,damage:18,delay:.7},{cost:160,range:145,damage:30,delay:1.1}];
@@ -15,7 +16,7 @@ if(a.kind==='upgrade'){const u=r.units.find(u=>u.id===a.id&&u.owner===s.id),i=a.
 s.on('disconnect',()=>leave(s));
 });
 function tick(r,dt){if(r.ended||!r.active)return;
-r.spawn-=dt;if(r.remaining>0&&r.spawn<=0){r.remaining--;r.spawn=.55;const a=Math.random()*Math.PI*2,rad=470;const x=400+Math.cos(a)*rad,y=300+Math.sin(a)*rad;let boss=r.wave%5===0&&r.remaining===0;let hp=(24+r.wave*12)*(boss?9:1)*(1+.45*(Object.keys(r.players).length-1));r.enemies.push({id:r.next++,x,y,hp,max:hp,boss,slow:0});}
+r.spawn-=dt;if(r.remaining>0&&r.spawn<=0){r.remaining--;r.spawn=.55;const a=Math.random()*Math.PI*2,rad=470;const x=400+Math.cos(a)*rad,y=300+Math.sin(a)*rad;let boss=r.wave%5===0&&r.remaining===0;let hp=(24+r.wave*12)*(boss?9:1)*(1+.45*(Object.keys(r.players).length-1));r.enemies.push({id:r.next++,unitId:UNIT_CATALOG.enemy.goblin.id,faction:'enemy',x,y,hp,max:hp,boss,slow:0});}
 for(const e of r.enemies){const d=dist(e,{x:400,y:300});if(d<34){r.hp=Math.max(0,r.hp-(e.boss?15:3));e.hp=0;e.leaked=true;continue;}e.slow=Math.max(0,e.slow-dt);const speed=(27+r.wave*1.4)*(e.slow>0?.55:1)*(e.boss?.65:1);e.x+=(400-e.x)/d*speed*dt;e.y+=(300-e.y)/d*speed*dt;}
 for(const u of r.units){u.cd-=dt;u.flash=Math.max(0,u.flash-dt);if(u.cd>0)continue;const t=types[u.type], [a,b,c]=u.lv;const range=t.range+c*12;const targets=r.enemies.filter(e=>e.hp>0&&dist(e,u)<=range).sort((x,y)=>dist(x,{x:400,y:300})-dist(y,{x:400,y:300}));if(!targets.length)continue;u.cd=t.delay/(1+b*.24);u.flash=.15;u.tx=targets[0].x;u.ty=targets[0].y;for(const e of targets.slice(0,1+Math.floor(c/2))){e.hp-=t.damage*(1+a*.55);if(u.type===2&&c>0)e.slow=1+c*.2;}}
 for(const e of r.enemies)if(e.hp<=0&&!e.leaked)for(const p of Object.values(r.players))p.gold+=Math.ceil((12+r.wave*2)/Object.keys(r.players).length)*(e.boss?4:1);
