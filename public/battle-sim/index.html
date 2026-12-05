@@ -97,6 +97,13 @@ UNIT_INFO.goblin = {name:'기본 고블린',desc:'적군 · 기본형',hp:70,atk
 for (const [uid, info] of Object.entries(UNIT_INFO)) {
   if(uid!=='goblin') { info.range=0.9;info.moveSpeed=10; }
 }
+ASSETS.goblin = {
+  idle:'assets/enemy/goblin/idle.webp',
+  move:'assets/enemy/goblin/move.webp',
+  attack:'assets/enemy/goblin/attack.webp',
+  stun:'assets/enemy/goblin/stun.webp',
+  down:'assets/enemy/goblin/down.webp'
+};
 const MOTION_LABEL = { idle:'대기', move:'이동', attack:'공격', stun:'기절', down:'쓰러짐' };
 const $ = id => document.getElementById(id);
 const canvas = $('field');
@@ -157,7 +164,7 @@ function loadAll(){
       jobs.push(new Promise(resolve=>{
         const img=new Image();
         img.onload=()=>{try{images[uid][motion]=img;frames[uid][motion]=prepareFrame(img,uid,motion);loadedCount++;}catch(e){failedCount++;console.error(uid,motion,e);}resolve();};
-        img.onerror=()=>{failedCount++;console.error('Image load failed',src);resolve();};
+        img.onerror=()=>{if(uid!=='goblin'){failedCount++;console.error('Image load failed',src);}resolve();};
         img.src=src;
       }));
     }
@@ -382,7 +389,7 @@ function drawGoblinFighter(f) {
 }
 function drawFighter(f) {
   const fr=frames[f.uid]?.[f.motion] || frames[f.uid]?.idle;
-  if(f.uid==='goblin') {drawGoblinFighter(f);return;}
+  if(f.uid==='goblin'&&!fr) {drawGoblinFighter(f);return;}
   if(!fr)return;
   const t=Math.max(0,animClock-f.poseStart);
   let dx=0,dy=0,rot=0,sx=1,sy=1;
@@ -413,7 +420,7 @@ function drawFighter(f) {
     const p=1-f.knock/.20;dx-=11*Math.sin(Math.PI*clamp(p));sx+=.025*Math.sin(Math.PI*clamp(p));
   }
   // Natural crouch/fall proportions: never stretch a lying pose to standing height.
-  const standing=220;
+  const standing=f.uid==='goblin'?175:220;
   const heights={idle:1,move:.99,attack:.96,stun:.99,down:.73};
   const sc=standing*heights[f.motion]/fr.height;
   const groundY=372;
@@ -461,7 +468,7 @@ document.querySelectorAll('[data-motion]').forEach(btn => btn.onclick = () => fo
 reset(true);
 $('start').disabled=true;
 $('status').textContent='이미지 준비 중…';
-loadAll().then(()=>{ $('start').disabled=!assetsReady; $('status').textContent=assetsReady?'이미지 35/35 준비 완료 · 전투 시작을 누르세요.':`이미지 ${loadedCount}/35 준비 완료 · ${failedCount}개 오류`; });
+loadAll().then(()=>{ $('start').disabled=!assetsReady; $('status').textContent=assetsReady?`기사 이미지 35장 · 고블린 이미지 ${Math.max(0,loadedCount-35)}/5장 준비 · 전투 시작 가능`:`이미지 로딩 오류 ${failedCount}개`; });
 requestAnimationFrame(frame);
 </script>
 </body>
