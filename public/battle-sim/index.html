@@ -37,8 +37,8 @@ small.note{display:block;color:#98adc8;margin-top:10px}
 </head>
 <body>
 <main>
-  <h1>PROJECT 5 · 기사 바운스 전투 테스트</h1>
-  <div class="sub">0-0-0 / 1-0-0 / 2-0-0 포함 · 총 7종 선택 가능 · 간단 자동 전투 · 바닥 기준 크기 보정</div>
+  <h1>PROJECT 5 · 기사 vs 고블린 전투 테스트</h1>
+  <div class="sub">기사 7종 강화형 선택 · 적군 기본 고블린 · 이동속도 10 · 사거리 기사 0.9 / 고블린 0.4</div>
 
   <div class="controls">
     <label>아군 <select id="a"></select></label>
@@ -88,11 +88,15 @@ small.note{display:block;color:#98adc8;margin-top:10px}
   </div>
 
   <div class="legend" id="legend"></div>
-  <small class="note">테스트 수치는 임시입니다. 1·2티어 검 끈 복구, 0-1-0 이동/공격 교정, 크기 및 탄성 모션 보정 적용. 원본 1-0-0의 밝은 배경은 표시 시 제거합니다.</small>
+  <small class="note">테스트 수치는 임시입니다. 1·2티어 검 끈 복구, 0-1-0 이동/공격 교정, 크기 및 탄성 모션 보정 적용. 원본 1-0-0의 밝은 배경은 표시 시 제거합니다. 고블린 이미지는 아직 저장소에 없으므로 임시 도형으로 표시됩니다.</small>
 </main>
 <script>
 const UNIT_INFO = {"0-0-0": {"name": "0-0-0 · 기본 기사", "desc": "기본형", "hp": 150, "atk": 15, "spd": 1.5}, "1-0-0": {"name": "1-0-0 · 초록 검 끈", "desc": "1라인 1단계 · 공격력 +5", "hp": 150, "atk": 20, "spd": 1.5}, "2-0-0": {"name": "2-0-0 · 빨간 검 끈", "desc": "1라인 2단계 · 공격력 총 +15", "hp": 150, "atk": 30, "spd": 1.5}, "0-1-0": {"name": "0-1-0 · 초록 손목 끈", "desc": "2라인 1단계 · 체력 +25", "hp": 175, "atk": 15, "spd": 1.5}, "0-2-0": {"name": "0-2-0 · 빨간 손목 끈", "desc": "2라인 2단계 · 체력 총 +75", "hp": 225, "atk": 15, "spd": 1.5}, "0-0-1": {"name": "0-0-1 · 초록 머리띠", "desc": "3라인 1단계 · 공격속도 +5%", "hp": 150, "atk": 15, "spd": 1.5/1.05}, "0-0-2": {"name": "0-0-2 · 빨간 머리띠", "desc": "3라인 2단계 · 공격속도 누적 +15.5%", "hp": 150, "atk": 15, "spd": 1.5/(1.05*1.10)}};
 const ASSETS = {"0-0-0":{"idle":"assets/0-0-0/idle.png","move":"assets/0-0-0/move.png","attack":"assets/0-0-0/attack.png","stun":"assets/0-0-0/stun.png","down":"assets/0-0-0/down.png"},"1-0-0":{"idle":"assets/1-0-0/ribbon-idle.webp","move":"assets/1-0-0/ribbon-move.webp","attack":"assets/1-0-0/ribbon-attack.webp","stun":"assets/1-0-0/ribbon-stun.webp","down":"assets/1-0-0/ribbon-down.webp"},"2-0-0":{"idle":"assets/2-0-0/ribbon-idle.webp","move":"assets/2-0-0/ribbon-move.webp","attack":"assets/2-0-0/ribbon-attack.webp","stun":"assets/2-0-0/ribbon-stun.webp","down":"assets/2-0-0/ribbon-down.webp"},"0-1-0":{"idle":"assets/0-1-0/idle.webp","move":"assets/0-1-0/attack.webp","attack":"assets/0-1-0/move.webp","stun":"assets/0-1-0/stun.webp","down":"assets/0-1-0/down.webp"},"0-2-0":{"idle":"assets/0-2-0/idle.webp","move":"assets/0-2-0/move.webp","attack":"assets/0-2-0/attack.webp","stun":"assets/0-2-0/stun.webp","down":"assets/0-2-0/down.webp"},"0-0-1":{"idle":"assets/0-0-1/idle.webp","move":"assets/0-0-1/move.webp","attack":"assets/0-0-1/attack.webp","stun":"assets/0-0-1/stun.webp","down":"assets/0-0-1/down.webp"},"0-0-2":{"idle":"assets/0-0-2/idle.webp","move":"assets/0-0-2/move.webp","attack":"assets/0-0-2/attack.webp","stun":"assets/0-0-2/stun.webp","down":"assets/0-0-2/down.webp"}};
+UNIT_INFO.goblin = {name:'기본 고블린',desc:'적군 · 기본형',hp:70,atk:8,spd:1.3,range:0.4,moveSpeed:10};
+for (const [uid, info] of Object.entries(UNIT_INFO)) {
+  if(uid!=='goblin') { info.range=0.9;info.moveSpeed=10; }
+}
 const MOTION_LABEL = { idle:'대기', move:'이동', attack:'공격', stun:'기절', down:'쓰러짐' };
 const $ = id => document.getElementById(id);
 const canvas = $('field');
@@ -164,11 +168,12 @@ function loadAll(){
 for (const id of ['a','b']) {
   const sel = $(id);
   for (const [uid, info] of Object.entries(UNIT_INFO)) {
+    if (id==='a' && uid==='goblin') continue;
     sel.add(new Option(info.name, uid));
   }
 }
 $('a').value = '0-0-0';
-$('b').value = '2-0-0';
+$('b').value = 'goblin';
 
 const legend = $('legend');
 for (const [uid, info] of Object.entries(UNIT_INFO)) {
@@ -194,6 +199,8 @@ function makeFighter(uid, x, dir) {
     hp: base.hp, maxHp: base.hp,
     atk: base.atk,
     swing: base.spd,
+    range: base.range,
+    moveSpeed: base.moveSpeed,
     cooldown: 0,
     stateTime: 0,
     motion: 'idle',
@@ -286,23 +293,22 @@ function step(dt) {
     return;
   }
 
-  const distance = b.x - a.x;
-  const fightRange = 175;
-  if (distance > fightRange) {
-    const advance = Math.min((distance - fightRange) / 2, 84 * dt);
-    for (const f of fighters) {
-      if (f.hp > 0 && f.stateTime <= 0) {
-        if(f.motion!=='move')f.poseStart=animClock;
-        f.motion = 'move';
-        f.x += f.dir * advance;
-      }
-    }
-    return;
-  }
-
+const distance = Math.abs(b.x-a.x);
   const attackers = [];
   for (const f of fighters) {
-    if (f.hp > 0 && f.stateTime <= 0 && f.cooldown <= 0) {
+    if(f.hp<=0 || f.stateTime>0) continue;
+    const target=f===a?b:a;
+    const reach=f.range*100;
+    const gap=Math.max(0,Math.abs(target.x-f.x)-42);
+    if(gap>reach) {
+      const advance=Math.min(gap-reach,f.moveSpeed*8.4*dt);
+      f.x+=f.dir*advance;
+      if(f.motion!=='move')f.poseStart=animClock;
+      f.motion='move';
+      continue;
+    }
+    if(f.motion==='move') {f.motion='idle';f.poseStart=animClock;}
+    if (f.cooldown <= 0) {
       f.motion = 'attack';
       f.poseStart=animClock;
       f.stateTime = ATTACK_TIME;
@@ -338,7 +344,7 @@ function drawArena() {
   ctx.fillStyle = 'rgba(255,255,255,.30)';
   ctx.font = 'bold 18px system-ui';
   ctx.textAlign = 'center';
-  ctx.fillText('기사 전투 훈련장', w/2, 34);
+  ctx.fillText('기사 vs 고블린 전투 훈련장', w/2, 34);
   ctx.strokeStyle = 'rgba(60,90,60,.25)';
   for (let i = 0; i < 8; i++) {
     ctx.beginPath();
@@ -350,8 +356,33 @@ function drawArena() {
   ctx.fillRect(0, 370, w, 4);
 }
 
+function drawGoblinFighter(f) {
+  const t=Math.max(0,animClock-f.poseStart);
+  const groundY=372;
+  const hop=f.motion==='move'?Math.abs(Math.sin(t*9))*12:f.motion==='idle'?2*Math.sin(t*3):0;
+  const x=f.x,y=groundY-hop;
+  ctx.save();
+  ctx.fillStyle='rgba(30,43,56,.14)';ctx.beginPath();ctx.ellipse(x,groundY+2,37,6,0,0,Math.PI*2);ctx.fill();
+  ctx.translate(x,y);ctx.scale(f.dir,1);
+  if(f.motion==='down') {ctx.translate(0,13);ctx.rotate(1.1);}
+  else if(f.motion==='stun')ctx.rotate(Math.sin(t*20)*.09);
+  else if(f.motion==='attack')ctx.translate(12,0);
+  ctx.fillStyle='#789d58';ctx.strokeStyle='#354e32';ctx.lineWidth=3;
+  ctx.beginPath();ctx.ellipse(0,-53,34,37,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-23,-65);ctx.lineTo(-54,-75);ctx.lineTo(-35,-50);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(23,-65);ctx.lineTo(54,-75);ctx.lineTo(35,-50);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#506747';ctx.fillRect(-24,-20,48,22);
+  ctx.fillStyle='#fff8cd';ctx.beginPath();ctx.arc(-12,-61,5,0,Math.PI*2);ctx.arc(12,-61,5,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#1b281a';ctx.fillRect(-12,-63,4,6);ctx.fillRect(12,-63,4,6);
+  ctx.strokeStyle='#34442c';ctx.beginPath();ctx.moveTo(-7,-41);ctx.lineTo(9,-41);ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle='#182438';ctx.fillRect(f.x-52,108,104,8);
+  ctx.fillStyle=f.dir===1?'#47b283':'#de6c7e';ctx.fillRect(f.x-52,108,104*(Math.max(0,f.hp)/f.maxHp),8);
+  ctx.fillStyle='#20324b';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText('고블린',f.x,98);
+}
 function drawFighter(f) {
   const fr=frames[f.uid]?.[f.motion] || frames[f.uid]?.idle;
+  if(f.uid==='goblin') {drawGoblinFighter(f);return;}
   if(!fr)return;
   const t=Math.max(0,animClock-f.poseStart);
   let dx=0,dy=0,rot=0,sx=1,sy=1;
