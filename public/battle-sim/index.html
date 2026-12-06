@@ -164,7 +164,7 @@ function loadAll(){
       jobs.push(new Promise(resolve=>{
         const img=new Image();
         img.onload=()=>{try{images[uid][motion]=img;frames[uid][motion]=prepareFrame(img,uid,motion);loadedCount++;}catch(e){failedCount++;console.error(uid,motion,e);}resolve();};
-        img.onerror=()=>{if(uid!=='goblin'){failedCount++;console.error('Image load failed',src);}resolve();};
+        img.onerror=()=>{failedCount++;console.error('Image load failed',src);resolve();};
         img.src=src;
       }));
     }
@@ -363,33 +363,8 @@ function drawArena() {
   ctx.fillRect(0, 370, w, 4);
 }
 
-function drawGoblinFighter(f) {
-  const t=Math.max(0,animClock-f.poseStart);
-  const groundY=372;
-  const hop=f.motion==='move'?Math.abs(Math.sin(t*9))*12:f.motion==='idle'?2*Math.sin(t*3):0;
-  const x=f.x,y=groundY-hop;
-  ctx.save();
-  ctx.fillStyle='rgba(30,43,56,.14)';ctx.beginPath();ctx.ellipse(x,groundY+2,37,6,0,0,Math.PI*2);ctx.fill();
-  ctx.translate(x,y);ctx.scale(f.dir,1);
-  if(f.motion==='down') {ctx.translate(0,13);ctx.rotate(1.1);}
-  else if(f.motion==='stun')ctx.rotate(Math.sin(t*20)*.09);
-  else if(f.motion==='attack')ctx.translate(12,0);
-  ctx.fillStyle='#789d58';ctx.strokeStyle='#354e32';ctx.lineWidth=3;
-  ctx.beginPath();ctx.ellipse(0,-53,34,37,0,0,Math.PI*2);ctx.fill();ctx.stroke();
-  ctx.beginPath();ctx.moveTo(-23,-65);ctx.lineTo(-54,-75);ctx.lineTo(-35,-50);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.beginPath();ctx.moveTo(23,-65);ctx.lineTo(54,-75);ctx.lineTo(35,-50);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.fillStyle='#506747';ctx.fillRect(-24,-20,48,22);
-  ctx.fillStyle='#fff8cd';ctx.beginPath();ctx.arc(-12,-61,5,0,Math.PI*2);ctx.arc(12,-61,5,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#1b281a';ctx.fillRect(-12,-63,4,6);ctx.fillRect(12,-63,4,6);
-  ctx.strokeStyle='#34442c';ctx.beginPath();ctx.moveTo(-7,-41);ctx.lineTo(9,-41);ctx.stroke();
-  ctx.restore();
-  ctx.fillStyle='#182438';ctx.fillRect(f.x-52,108,104,8);
-  ctx.fillStyle=f.dir===1?'#47b283':'#de6c7e';ctx.fillRect(f.x-52,108,104*(Math.max(0,f.hp)/f.maxHp),8);
-  ctx.fillStyle='#20324b';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText('고블린',f.x,98);
-}
 function drawFighter(f) {
   const fr=frames[f.uid]?.[f.motion] || frames[f.uid]?.idle;
-  if(f.uid==='goblin'&&!fr) {drawGoblinFighter(f);return;}
   if(!fr)return;
   const t=Math.max(0,animClock-f.poseStart);
   let dx=0,dy=0,rot=0,sx=1,sy=1;
